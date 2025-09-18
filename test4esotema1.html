@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Química: Modelos Atómicos y Radiactividad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .btn {
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+        .option-btn {
+            border: 2px solid #e5e7eb;
+        }
+        .option-btn:hover {
+            border-color: #6366f1;
+            background-color: #eef2ff;
+        }
+        .option-btn.selected {
+            border-color: #4f46e5;
+            background-color: #c7d2fe;
+            color: #1e1b4b;
+        }
+        .option-btn.correct {
+            border-color: #16a34a;
+            background-color: #dcfce7;
+            color: #14532d;
+        }
+        .option-btn.incorrect {
+            border-color: #dc2626;
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .progress-bar-container {
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background-color: #4f46e5;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+
+    <main id="quiz-container" class="w-full max-w-4xl">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="card text-center p-8 md:p-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Test de Química: Átomos y Radiactividad</h1>
+            <p class="text-gray-600 text-lg mb-8">¡Pon a prueba tus conocimientos! Elige una sección para empezar.</p>
+            <div id="section-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Los botones de sección se generarán aquí -->
+            </div>
+        </div>
+
+        <!-- Pantalla del Quiz -->
+        <div id="quiz-screen" class="hidden">
+            <div class="card p-6 md:p-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="section-title" class="text-2xl font-bold text-indigo-700"></h2>
+                    <div class="text-lg font-semibold text-gray-700">
+                        Pregunta <span id="question-number"></span> de <span id="total-questions"></span>
+                    </div>
+                </div>
+                 <div class="progress-bar-container w-full h-2.5 mb-6">
+                    <div id="progress-bar" class="progress-bar h-2.5" style="width: 0%"></div>
+                </div>
+                <p id="question-text" class="text-xl text-gray-800 mb-6 min-h-[6rem]"></p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Las opciones se generarán aquí -->
+                </div>
+                <div class="mt-8 flex justify-between items-center">
+                    <button id="back-to-menu" class="btn bg-gray-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-600">Menú</button>
+                    <button id="next-button" class="btn bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700 hidden">Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="results-screen" class="hidden">
+            <div class="card text-center p-8 md:p-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">¡Resultados Finales!</h2>
+                <p class="text-gray-600 text-lg mb-6" id="results-section-title"></p>
+                
+                <div id="score-circle" class="relative w-40 h-40 mx-auto mb-6 flex items-center justify-center bg-indigo-100 rounded-full">
+                     <svg class="w-full h-full" viewBox="0 0 36 36">
+                        <path class="text-gray-200"
+                              d="M18 2.0845
+                                 a 15.9155 15.9155 0 0 1 0 31.831
+                                 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="3" />
+                        <path id="score-progress-circle"
+                              class="text-indigo-600"
+                              stroke="currentColor"
+                              stroke-width="3"
+                              fill="none"
+                              stroke-dasharray="0, 100"
+                              stroke-linecap="round"
+                              d="M18 2.0845
+                                 a 15.9155 15.9155 0 0 1 0 31.831
+                                 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span id="score" class="absolute text-4xl font-bold text-indigo-800"></span>
+                </div>
+
+                <p id="results-summary" class="text-xl text-gray-700 font-medium mb-8"></p>
+                <button id="restart-section" class="btn bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg mb-4 w-full md:w-auto hover:bg-indigo-700">Repetir Sección</button>
+                <button id="back-to-menu-results" class="btn bg-gray-500 text-white font-bold py-3 px-8 rounded-lg w-full md:w-auto hover:bg-gray-600">Volver al Menú</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATOS DEL QUIZ ---
+        const quizData = {
+            'Radiactividad': [
+                {
+                    question: "¿Qué es la radiactividad?",
+                    options: ["La emisión espontánea de partículas o radiación desde un núcleo atómico inestable.", "Una propiedad de todos los átomos para formar enlaces químicos.", "La capacidad de un átomo para conducir electricidad.", "La energía liberada en una reacción química."],
+                    answer: "La emisión espontánea de partículas o radiación desde un núcleo atómico inestable."
+                },
+                {
+                    question: "¿Qué tipo de partícula constituye la radiación alfa (α)?",
+                    options: ["Electrones de alta velocidad.", "Núcleos de Helio (dos protones y dos neutrones).", "Radiación electromagnética de alta energía.", "Neutrones libres."],
+                    answer: "Núcleos de Helio (dos protones y dos neutrones)."
+                },
+                {
+                    question: "¿Qué partícula se emite en la desintegración beta (β)?",
+                    options: ["Un protón.", "Un fotón.", "Un electrón o un positrón.", "Un núcleo de helio."],
+                    answer: "Un electrón o un positrón."
+                },
+                {
+                    question: "La radiación gamma (γ) es...",
+                    options: ["Una partícula con carga positiva.", "Una partícula sin carga.", "Radiación electromagnética de muy alta energía.", "Un conjunto de neutrones."],
+                    answer: "Radiación electromagnética de muy alta energía."
+                },
+                {
+                    question: "Ordena los tipos de radiación (alfa, beta, gamma) de MENOR a MAYOR poder de penetración.",
+                    options: ["Alfa < Beta < Gamma", "Gamma < Beta < Alfa", "Beta < Alfa < Gamma", "Alfa < Gamma < Beta"],
+                    answer: "Alfa < Beta < Gamma"
+                }
+            ],
+            'Isótopos y Iones': [
+                {
+                    question: "¿Qué representa el número atómico (Z) de un elemento?",
+                    options: ["El número de neutrones en el núcleo.", "El número de protones en el núcleo.", "La suma de protones y neutrones.", "El número de electrones en un ion."],
+                    answer: "El número de protones en el núcleo."
+                },
+                {
+                    question: "El número másico (A) es la suma de...",
+                    options: ["Protones y electrones.", "Neutrones y electrones.", "Protones y neutrones.", "Solo los protones."],
+                    answer: "Protones y neutrones."
+                },
+                {
+                    question: "Dos átomos son isótopos entre sí si tienen...",
+                    options: ["El mismo número de neutrones pero diferente número de protones.", "El mismo número de protones pero diferente número de neutrones.", "El mismo número de protones y de neutrones.", "Diferente número de protones y de electrones."],
+                    answer: "El mismo número de protones pero diferente número de neutrones."
+                },
+                {
+                    question: "¿Cómo se forma un catión?",
+                    options: ["Cuando un átomo gana electrones, quedando con carga negativa.", "Cuando un átomo pierde electrones, quedando con carga positiva.", "Cuando un átomo gana protones.", "Cuando un átomo pierde neutrones."],
+                    answer: "Cuando un átomo pierde electrones, quedando con carga positiva."
+                },
+                {
+                    question: "Un ion del isótopo de Hierro-56 (⁵⁶Fe) tiene 26 protones y una carga de +3. ¿Cuántos neutrones y electrones tiene, respectivamente?",
+                    options: ["30 neutrones y 29 electrones.", "26 neutrones y 23 electrones.", "30 neutrones y 23 electrones.", "56 neutrones y 26 electrones."],
+                    answer: "30 neutrones y 23 electrones."
+                }
+            ],
+            'Modelo de Dalton': [
+                 {
+                    question: "¿Cuál es la idea principal del modelo atómico de Dalton?",
+                    options: ["Los átomos tienen un núcleo y electrones.", "Los átomos son esferas macizas, indivisibles e indestructibles.", "Los electrones giran en órbitas definidas.", "El átomo es como un 'pudin de pasas'."],
+                    answer: "Los átomos son esferas macizas, indivisibles e indestructibles."
+                },
+                {
+                    question: "Según Dalton, ¿cómo son los átomos de un mismo elemento?",
+                    options: ["Iguales en masa y propiedades.", "Diferentes en masa pero iguales en propiedades.", "Iguales en masa pero diferentes en propiedades.", "Siempre se pueden dividir en partes más pequeñas."],
+                    answer: "Iguales en masa y propiedades."
+                },
+                {
+                    question: "¿Cómo explica Dalton la formación de un compuesto químico?",
+                    options: ["Como la fusión de núcleos atómicos.", "Como la unión de átomos de distintos elementos en una proporción numérica sencilla.", "Como la transferencia de electrones entre átomos.", "Como la compartición de protones."],
+                    answer: "Como la unión de átomos de distintos elementos en una proporción numérica sencilla."
+                },
+                 {
+                    question: "¿Qué fenómeno NO podía explicar el modelo de Dalton?",
+                    options: ["La conservación de la masa en las reacciones.", "La formación de diferentes compuestos a partir de los mismos elementos.", "La naturaleza eléctrica de la materia y la existencia de partículas subatómicas.", "Por qué los gases se expanden."],
+                    answer: "La naturaleza eléctrica de la materia y la existencia de partículas subatómicas."
+                },
+                {
+                    question: "El modelo de Dalton fue fundamental porque proporcionó una base teórica para explicar una ley química clave. ¿Cuál?",
+                    options: ["La ley de la gravedad.", "La ley de la termodinámica.", "La ley de las proporciones múltiples.", "La ley de la relatividad."],
+                    answer: "La ley de las proporciones múltiples."
+                }
+            ],
+            'Modelo de Thomson': [
+                 {
+                    question: "¿Cuál fue el principal descubrimiento de J.J. Thomson gracias a su experimento con rayos catódicos?",
+                    options: ["El protón.", "El núcleo atómico.", "El neutrón.", "El electrón."],
+                    answer: "El electrón."
+                },
+                {
+                    question: "En el experimento de Thomson, los rayos catódicos eran desviados por un campo eléctrico. ¿Hacia qué polo se desviaban?",
+                    options: ["Hacia el polo positivo.", "Hacia el polo negativo.", "No se desviaban.", "Se desviaban en círculo."],
+                    answer: "Hacia el polo positivo."
+                },
+                {
+                    question: "¿Cómo se conoce popularmente al modelo atómico de Thomson?",
+                    options: ["Modelo planetario.", "Modelo del pudin de pasas.", "Modelo cuántico.", "Modelo de la bola de billar."],
+                    answer: "Modelo del pudin de pasas."
+                },
+                 {
+                    question: "Según el modelo de Thomson, ¿cómo era el átomo?",
+                    options: ["Un núcleo positivo con electrones girando.", "Una esfera de carga positiva con electrones negativos incrustados para neutralizarla.", "Una estructura casi completamente vacía.", "Una partícula indivisible y sin carga."],
+                    answer: "Una esfera de carga positiva con electrones negativos incrustados para neutralizarla."
+                },
+                {
+                    question: "Thomson calculó la relación carga/masa del electrón y descubrió que era muy alta. ¿Qué importante conclusión extrajo de este hecho?",
+                    options: ["Que el electrón debía tener una carga muy grande.", "Que el electrón era una onda.", "Que la masa del electrón debía ser muchísimo más pequeña que la del átomo de hidrógeno.", "Que los electrones eran positivos."],
+                    answer: "Que la masa del electrón debía ser muchísimo más pequeña que la del átomo de hidrógeno."
+                }
+            ],
+            'Modelo de Rutherford': [
+                 {
+                    question: "¿Qué tipo de partículas bombardeó Rutherford contra una fina lámina de oro?",
+                    options: ["Electrones.", "Protones.", "Partículas alfa (α).", "Neutrones."],
+                    answer: "Partículas alfa (α)."
+                },
+                {
+                    question: "¿Cuál fue el resultado más sorprendente del experimento de Rutherford?",
+                    options: ["Todas las partículas atravesaron la lámina sin desviarse.", "Todas las partículas rebotaron.", "La lámina de oro se desintegró.", "Una pequeña fracción de partículas rebotó en ángulos muy grandes, casi de vuelta."],
+                    answer: "Una pequeña fracción de partículas rebotó en ángulos muy grandes, casi de vuelta."
+                },
+                {
+                    question: "La famosa frase de Rutherford fue: 'Es como si disparases una bala de cañón a un papel de seda y rebotase'. ¿A qué se refería?",
+                    options: ["Al choque de una partícula alfa con un electrón.", "Al paso de una partícula alfa por el espacio vacío del átomo.", "Al choque de una partícula alfa con el denso y pequeño núcleo atómico.", "A la desintegración de la partícula alfa."],
+                    answer: "Al choque de una partícula alfa con el denso y pequeño núcleo atómico."
+                },
+                 {
+                    question: "¿Cuál es la estructura del átomo según el modelo 'planetario' de Rutherford?",
+                    options: ["Electrones y protones mezclados en una esfera.", "Un núcleo muy pequeño y positivo, con electrones orbitando a su alrededor.", "Órbitas electrónicas cuantizadas.", "Una esfera maciza e indivisible."],
+                    answer: "Un núcleo muy pequeño y positivo, con electrones orbitando a su alrededor."
+                },
+                {
+                    question: "¿Qué problema fundamental presentaba el modelo de Rutherford según las leyes de la física clásica?",
+                    options: ["No explicaba por qué los electrones eran negativos.", "Predecía que los átomos debían ser inestables, ya que los electrones al girar perderían energía y caerían al núcleo.", "No incluía a los neutrones en el núcleo.", "Era demasiado simple para explicar los enlaces químicos."],
+                    answer: "Predecía que los átomos debían ser inestables, ya que los electrones al girar perderían energía y caerían al núcleo."
+                }
+            ],
+            'Modelo de Bohr y Modelo Actual': [
+                {
+                    question: "Uno de los postulados de Bohr establece que el electrón...",
+                    options: ["Puede girar en cualquier órbita alrededor del núcleo.", "Solo puede girar en ciertas órbitas permitidas sin emitir energía.", "Emite energía continuamente mientras gira.", "Se encuentra en una nube de probabilidad."],
+                    answer: "Solo puede girar en ciertas órbitas permitidas sin emitir energía."
+                },
+                {
+                    question: "¿Qué representan los espectros atómicos de emisión?",
+                    options: ["La energía total del átomo.", "La energía que emite un electrón al saltar de una órbita de mayor energía a una de menor.", "La masa del núcleo atómico.", "La cantidad de electrones del átomo."],
+                    answer: "La energía que emite un electrón al saltar de una órbita de mayor energía a una de menor."
+                },
+                {
+                    question: "A diferencia del modelo de Bohr, el modelo mecano-cuántico actual introduce el concepto de:",
+                    options: ["Órbitas circulares.", "Niveles de energía.", "Orbitales atómicos, como regiones de probabilidad.", "Núcleo atómico."],
+                    answer: "Orbitales atómicos, como regiones de probabilidad."
+                },
+                {
+                    question: "¿Qué fenómeno explicó con gran éxito el modelo de Bohr?",
+                    options: ["La radiactividad.", "Los enlaces químicos.", "El espectro de emisión del átomo de hidrógeno.", "La existencia de los isótopos."],
+                    answer: "El espectro de emisión del átomo de hidrógeno."
+                },
+                 {
+                    question: "¿Cuál es una de las principales limitaciones del modelo de Bohr?",
+                    options: ["No incluye el núcleo atómico.", "Solo funciona bien para átomos con un solo electrón, como el hidrógeno.", "No explica la existencia de protones.", "Afirma que el átomo es indivisible."],
+                    answer: "Solo funciona bien para átomos con un solo electrón, como el hidrógeno."
+                }
+            ],
+            'Configuraciones Electrónicas': [
+                {
+                    question: "¿Qué establece el Principio de Exclusión de Pauli?",
+                    options: ["Los electrones llenan primero los orbitales de menor energía.", "En un mismo átomo no puede haber dos electrones con los cuatro números cuánticos iguales.", "Los orbitales se llenan para tener el máximo número de electrones desapareados.", "Cada orbital puede alojar un máximo de 6 electrones."],
+                    answer: "En un mismo átomo no puede haber dos electrones con los cuatro números cuánticos iguales."
+                },
+                {
+                    question: "La Regla de Hund o de la máxima multiplicidad dice que...",
+                    options: ["Los electrones tienden a aparearse siempre que sea posible.", "Los electrones en orbitales del mismo nivel de energía se distribuyen lo más desapareados posible.", "Los electrones más externos determinan las propiedades químicas.", "No se puede saber la posición y velocidad de un electrón a la vez."],
+                    answer: "Los electrones en orbitales del mismo nivel de energía se distribuyen lo más desapareados posible."
+                },
+                {
+                    question: "En la tabla periódica, los elementos del bloque 'p' son aquellos cuyo electrón diferenciador se encuentra en un orbital 'p'. ¿A qué grupos pertenecen?",
+                    options: ["Grupos 1 y 2.", "Grupos 3 al 12.", "Grupos 13 al 18.", "Lantánidos y Actínidos."],
+                    answer: "Grupos 13 al 18."
+                },
+                {
+                    question: "¿Cuál es la configuración electrónica correcta para el átomo de Sodio (Na, Z=11)?",
+                    options: ["1s² 2s² 2p⁷", "1s² 2s² 2p⁶ 3s¹", "1s² 2s² 2p⁶ 2d¹", "1s¹ 2s¹ 2p⁶ 3s³"],
+                    answer: "1s² 2s² 2p⁶ 3s¹"
+                },
+                {
+                    question: "¿Qué grupo de la tabla periódica se caracteriza por tener su capa de valencia completa?",
+                    options: ["Alcalinos", "Halógenos", "Metales de transición", "Gases nobles"],
+                    answer: "Gases nobles"
+                }
+            ],
+            'Test Final': [
+                { question: "Un isótopo de Uranio-238 (Z=92) emite una partícula alfa. ¿Cuál es el número atómico y másico del isótopo resultante?", options: ["Z=90, A=234", "Z=92, A=234", "Z=90, A=238", "Z=93, A=238"], answer: "Z=90, A=234" },
+                { question: "Si en el experimento de Rutherford, el átomo fuera como el modelo de Thomson, ¿qué resultado se habría esperado?", options: ["Todas las partículas alfa rebotarían.", "La mayoría se desviaría ligeramente, pero ninguna rebotaría.", "Las partículas no se desviarían en absoluto.", "La mitad rebotaría y la otra mitad pasaría."], answer: "La mayoría se desviaría ligeramente, pero ninguna rebotaría." },
+                { question: "¿Cuál de los siguientes conceptos del modelo de Bohr es fundamentalmente incorrecto según el modelo mecano-cuántico actual?", options: ["La existencia de niveles de energía.", "La cuantización de la energía del electrón.", "Los electrones se mueven en órbitas circulares y planas bien definidas.", "La emisión de fotones en los saltos electrónicos."], answer: "Los electrones se mueven en órbitas circulares y planas bien definidas." },
+                { question: "¿Qué ion con carga +2 es isoelectrónico (tiene la misma configuración electrónica) que el gas noble Argón (Z=18)?", options: ["Mg²⁺ (Z=12)", "S²⁻ (Z=16)", "Ca²⁺ (Z=20)", "Sc³⁺ (Z=21)"], answer: "Ca²⁺ (Z=20)" },
+                { question: "¿Qué postulado de la teoría de Dalton fue refutado con el descubrimiento de los isótopos?", options: ["Los átomos se combinan en proporciones sencillas.", "Los átomos son indivisibles.", "Todos los átomos de un mismo elemento son idénticos en masa y propiedades.", "Los compuestos se forman por unión de átomos."], answer: "Todos los átomos de un mismo elemento son idénticos en masa y propiedades." },
+                { question: "Tras sufrir dos desintegraciones beta (β⁻) y una desintegración alfa (α), ¿en cuánto ha variado el número atómico (Z) y el número másico (A) de un núcleo inicial?", options: ["Z aumenta en 2, A disminuye en 4.", "Z no varía, A disminuye en 4.", "Z disminuye en 2, A no varía.", "Z y A disminuyen en 2."], answer: "Z no varía, A disminuye en 4." },
+                { question: "El principal fallo del modelo de Rutherford, desde el punto de vista de la electrodinámica clásica, es que no podía explicar...", options: ["La existencia del núcleo.", "La carga positiva del núcleo.", "La estabilidad del átomo.", "La existencia de los electrones."], answer: "La estabilidad del átomo." },
+                { question: "Un elemento tiene sus últimos electrones en el subnivel 4p, con 3 electrones desapareados ocupando los 3 orbitales p. ¿A qué grupo y periodo pertenece?", options: ["Periodo 3, Grupo 13", "Periodo 4, Grupo 3", "Periodo 4, Grupo 15", "Periodo 4, Grupo 5"], answer: "Periodo 4, Grupo 15" },
+                { question: "Sabiendo que la configuración del Cobre (Cu, Z=29) es [Ar] 4s¹ 3d¹⁰, ¿cuál es la configuración del ion Cu⁺?", options: ["[Ar] 4s² 3d⁸", "[Ar] 4s¹ 3d⁹", "[Ar] 3d¹⁰", "[Ar] 4s¹ 3d¹⁰"], answer: "[Ar] 3d¹⁰" },
+                { question: "¿Qué descubrimiento experimental obligó a descartar la idea de un átomo macizo e indivisible?", options: ["La electrólisis del agua.", "El experimento de la lámina de oro.", "La desviación de los rayos catódicos en un campo eléctrico.", "La observación de los espectros atómicos."], answer: "La desviación de los rayos catódicos en un campo eléctrico." },
+                { question: "La masa atómica del Cloro es 35.5 uma porque...", options: ["Todos los átomos de Cloro tienen 35.5 neutrones.", "Es el promedio ponderado de las masas de sus isótopos estables.", "Es la masa del isótopo más abundante.", "Es la suma de sus 17 protones y 18.5 neutrones de media."], answer: "Es el promedio ponderado de las masas de sus isótopos estables." },
+                { question: "En el espectro de emisión del hidrógeno, la transición electrónica que libera una mayor cantidad de energía es:", options: ["De n=2 a n=1", "De n=6 a n=1", "De n=6 a n=5", "De n=3 a n=2"], answer: "De n=6 a n=1" },
+                { question: "¿Por qué la radiación alfa es la menos penetrante a pesar de su alta energía inicial?", options: ["Porque no tiene carga.", "Porque es una onda electromagnética.", "Por su gran masa y doble carga positiva, que causa muchas interacciones.", "Porque se mueve muy lentamente."], answer: "Por su gran masa y doble carga positiva, que causa muchas interacciones." },
+                { question: "Que la gran mayoría de partículas alfa atravesaran la lámina de oro de Rutherford demostró que...", options: ["El núcleo es muy denso.", "El átomo es eléctricamente neutro.", "La mayor parte del volumen de un átomo es espacio vacío.", "Los electrones tienen carga negativa."], answer: "La mayor parte del volumen de un átomo es espacio vacío." },
+                { question: "Según el Principio de Exclusión de Pauli, ¿cuál es el número máximo de electrones que pueden ocupar el subnivel 3d?", options: ["2", "6", "8", "10"], answer: "10" },
+                { question: "¿Qué proceso requiere una mayor cantidad de energía?", options: ["Formar un ion Na⁺ a partir de un átomo de Na.", "Formar un ion O²⁻ a partir de un ion O⁻.", "Formar un catión Mg³⁺ a partir de un ion Mg²⁺.", "Formar un ion Cl⁻ a partir de un átomo de Cl."], answer: "Formar un catión Mg³⁺ a partir de un ion Mg²⁺." },
+                { question: "¿Qué tienen en común los modelos de Thomson, Rutherford y Bohr, que los diferencia del modelo actual?", options: ["La existencia de un núcleo.", "La presencia de electrones.", "La neutralidad eléctrica del átomo.", "Una localización y trayectoria definida para el electrón."], answer: "Una localización y trayectoria definida para el electrón." },
+                { question: "Un átomo neutro tiene 17 protones y 20 neutrones. Si gana un electrón, ¿cómo se representa la especie resultante?", options: ["³⁷Ar", "³⁷Cl⁻", "³⁷Cl⁺", "¹⁷Cl⁻"], answer: "³⁷Cl⁻" },
+                { question: "Según la Regla de Hund, ¿cómo se distribuyen los 4 electrones en los orbitales 2p del átomo de Oxígeno (Z=8)?", options: ["Dos electrones apareados en un orbital y los otros dos apareados en otro.", "Un electrón en cada uno de los tres orbitales p y el cuarto desapareado.", "Un par de electrones en un orbital, y un electrón en cada uno de los otros dos.", "Dos electrones en el orbital px y dos en el py."], answer: "Un par de electrones en un orbital, y un electrón en cada uno de los otros dos." },
+                { question: "Un ion X²⁻ tiene un número másico de 32 y 18 electrones. ¿Cuántos neutrones tiene su núcleo?", options: ["18", "32", "16", "14"], answer: "16" }
+            ]
+        };
+
+        // --- ELEMENTOS DEL DOM ---
+        const startScreen = document.getElementById('start-screen');
+        const sectionButtonsContainer = document.getElementById('section-buttons');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const sectionTitle = document.getElementById('section-title');
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const backToMenuButton = document.getElementById('back-to-menu');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const scoreEl = document.getElementById('score');
+        const resultsSummary = document.getElementById('results-summary');
+        const restartSectionButton = document.getElementById('restart-section');
+        const backToMenuResultsButton = document.getElementById('back-to-menu-results');
+        const resultsSectionTitle = document.getElementById('results-section-title');
+        const scoreProgressCircle = document.getElementById('score-progress-circle');
+
+
+        // --- ESTADO DEL QUIZ ---
+        let currentSectionKey = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+
+        // --- FUNCIONES ---
+        
+        function init() {
+            // Generar botones de sección
+            const sectionOrder = [
+                'Radiactividad', 
+                'Isótopos y Iones',
+                'Modelo de Dalton', 
+                'Modelo de Thomson', 
+                'Modelo de Rutherford', 
+                'Modelo de Bohr y Modelo Actual', 
+                'Configuraciones Electrónicas',
+                'Test Final'
+            ];
+            
+            sectionOrder.forEach(key => {
+                 if (quizData[key]) {
+                    const button = document.createElement('button');
+                    button.textContent = key;
+                    if (key === 'Test Final') {
+                         button.className = 'btn w-full text-lg bg-red-600 text-white font-bold p-4 rounded-lg hover:bg-red-700 md:col-span-2';
+                    } else {
+                         button.className = 'btn w-full text-lg bg-indigo-600 text-white font-semibold p-4 rounded-lg hover:bg-indigo-700';
+                    }
+                    button.onclick = () => startQuiz(key);
+                    sectionButtonsContainer.appendChild(button);
+                 }
+            });
+
+            // Listeners
+            nextButton.addEventListener('click', nextQuestion);
+            backToMenuButton.addEventListener('click', showStartScreen);
+            backToMenuResultsButton.addEventListener('click', showStartScreen);
+            restartSectionButton.addEventListener('click', () => startQuiz(currentSectionKey));
+        }
+        
+        function startQuiz(sectionKey) {
+            currentSectionKey = sectionKey;
+            questions = quizData[sectionKey];
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            startScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            sectionTitle.textContent = sectionKey;
+            totalQuestionsEl.textContent = questions.length;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.innerHTML = currentQuestion.question; // Use innerHTML to allow for potential formatting
+
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.className = 'option-btn text-left p-4 rounded-lg w-full';
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const correct = selectedButton.textContent === questions[currentQuestionIndex].answer;
+            
+            if (correct) {
+                score++;
+            }
+            
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true; // Disable all options
+                if (button.textContent === questions[currentQuestionIndex].answer) {
+                    button.classList.add('correct');
+                } else if (button === selectedButton) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (questions.length > currentQuestionIndex + 1) {
+                nextButton.classList.remove('hidden');
+            } else {
+                 setTimeout(showResults, 1000); // Show results after a short delay
+            }
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+        
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const scorePercent = Math.round((score / questions.length) * 100);
+            scoreEl.textContent = `${scorePercent}%`;
+            resultsSummary.textContent = `Has acertado ${score} de ${questions.length} preguntas.`;
+            resultsSectionTitle.textContent = `Sección: ${currentSectionKey}`;
+            
+            // Animate progress circle
+            const circumference = 100;
+            const offset = circumference - scorePercent;
+            scoreProgressCircle.style.strokeDasharray = `${scorePercent}, ${circumference}`;
+        }
+        
+        function showStartScreen() {
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        // --- INICIAR APP ---
+        init();
+
+    </script>
+</body>
+</html>
+
